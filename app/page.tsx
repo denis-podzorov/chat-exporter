@@ -16,6 +16,7 @@ const supportedPlatforms = [
   { name: "ChatGPT", icon: "/platforms/chatgpt.png" },
   { name: "Claude", icon: "/platforms/claude.png" },
   { name: "Gemini", icon: "/platforms/gemini.png" },
+  { name: "Google AI Mode", icon: "/platforms/google-ai-mode.png" },
   { name: "Copilot", icon: "/platforms/copilot.png" },
   { name: "Perplexity", icon: "/platforms/perplexity.png" }
 ] as const;

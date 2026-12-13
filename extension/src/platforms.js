@@ -60,19 +60,18 @@
     model: [], composer: ['form:has(textarea)', '[contenteditable="true"]', 'textarea']
   };
 
-  function hostMatches(host, candidate) {
-    if (candidate.includes("/")) return host.startsWith(candidate);
+  function hostMatches(host, candidate, pathname = "/") {
+    if (candidate.includes("/")) return `${host}${pathname || "/"}`.startsWith(candidate);
     return host === candidate || host.endsWith(`.${candidate}`);
   }
 
   function select(host, pathname = "/") {
     const normalized = String(host || "").replace(/^www\./, "");
-    const target = `${normalized}${pathname || "/"}`;
-    return platforms.find((platform) => platform.hosts.some((candidate) => hostMatches(target, candidate))) || generic;
+    return platforms.find((platform) => platform.hosts.some((candidate) => hostMatches(normalized, candidate, pathname))) || generic;
   }
 
   function origins(platform) {
-    return platform.hosts.map((host) => `https://${host}*`);
+    return platform.hosts.map((host) => `https://${host}${host.includes("/") ? "*" : "/*"}`);
   }
 
   global.ChatExporterPlatforms = { platforms, generic, select, origins };

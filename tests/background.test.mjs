@@ -64,7 +64,7 @@ test("isolates a failed site registration and normalizes corrupt settings", asyn
   const context = vm.createContext({ chrome, console: { warn: () => {} } });
   vm.runInContext(platformSource, context); vm.runInContext(backgroundSource, context);
   await listeners.installed();
-  assert.equal(registrations.length, 4);
+  assert.equal(registrations.length, 5);
   assert.equal(stored.at(-1).settingsV2.language, "en");
   assert.equal(stored.at(-1).settingsV2.defaultFormat, "md");
 });

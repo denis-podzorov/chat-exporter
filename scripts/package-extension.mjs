@@ -24,7 +24,7 @@ async function filesUnder(directory, prefix = "") {
 await mkdir(outputRoot, { recursive: true });
 for (const target of ["chrome", "edge", "firefox"]) {
   const sourceRoot = path.join(buildsRoot, target);
-  const outputPath = path.join(outputRoot, `aichartexporterf-${artifactVersion}-${target}.zip`);
+  const outputPath = path.join(outputRoot, `chat-exporter-by-tom-raz-${artifactVersion}-${target}.zip`);
   await rm(outputPath, { force: true });
   await new Promise(async (resolve, reject) => {
     const output = createWriteStream(outputPath);

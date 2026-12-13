@@ -20,7 +20,7 @@ async function sourceFiles(directory, prefix = "") {
 const checksumLines = [];
 for (const target of ["chrome", "edge", "firefox"]) {
   const sourceRoot = path.resolve("dist/extension-builds", target);
-  const artifact = path.resolve("dist", `aichartexporterf-${artifactVersion}-${target}.zip`);
+  const artifact = path.resolve("dist", `chat-exporter-by-tom-raz-${artifactVersion}-${target}.zip`);
   const zip = new AdmZip(artifact);
   const entries = zip.getEntries().filter((entry) => !entry.isDirectory).sort((a, b) => a.entryName.localeCompare(b.entryName));
   const files = await sourceFiles(sourceRoot);

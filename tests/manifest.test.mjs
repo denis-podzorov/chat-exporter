@@ -23,6 +23,13 @@ test("uses a minimal Manifest V3 permission set", () => {
   assert.deepEqual(manifest.browser_specific_settings.gecko.data_collection_permissions.required, ["none"]);
 });
 
+test("keeps web-accessible-resource matches at origin scope", () => {
+  for (const match of manifest.web_accessible_resources.flatMap((entry) => entry.matches || [])) {
+    // Chromium rejects a web_accessible_resources match unless its path is exactly "/*".
+    assert.match(match, /^https:\/\/[^/]+\/\*$/, `Invalid web_accessible_resources match pattern: ${match}`);
+  }
+});
+
 test("ships every declared icon and locale", async () => {
   for (const icon of Object.values(manifest.icons)) await access(new URL(icon, root));
   for (const icon of ["chatgpt.png", "chatgpt-dark.png", "claude.png", "gemini.png", "google-ai-mode.png", "copilot.png", "perplexity.png"]) {
