@@ -7,6 +7,7 @@ const icons = [
   { id: "chatgpt", light: "https://svgl.app/library/openai.svg", dark: "https://svgl.app/library/openai_dark.svg" },
   { id: "claude", light: "https://svgl.app/library/claude-ai-icon.svg" },
   { id: "gemini", light: "https://svgl.app/library/gemini.svg" },
+  { id: "google-ai-mode", light: "https://svgl.app/library/gemini.svg" },
   { id: "copilot", light: "https://svgl.app/library/microsoft-copilot.svg" },
   { id: "perplexity", light: "https://svgl.app/library/perplexity.svg" },
 ];

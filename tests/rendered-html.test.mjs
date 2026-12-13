@@ -21,7 +21,7 @@ test("exports the product page with accurate launch content", async () => {
   assert.match(html, /Version 2\.0\.1/);
   assert.doesNotMatch(html, /Grok/);
   assert.doesNotMatch(html, /Mistral/);
-  for (const platform of ["chatgpt", "claude", "gemini", "copilot", "perplexity"]) {
+  for (const platform of ["chatgpt", "claude", "gemini", "google-ai-mode", "copilot", "perplexity"]) {
     assert.match(html, new RegExp(`/platforms/${platform}\\.png`));
   }
 });

@@ -31,12 +31,13 @@ test("registers the in-chat widget for every service on a clean install", async 
   vm.runInContext(backgroundSource, context);
   await listeners.installed();
 
-  assert.equal(registrations.length, 5);
+  assert.equal(registrations.length, 6);
   assert.deepEqual(registrations.map((item) => item.id), [
     "chat-exporter-widget-chatgpt", "chat-exporter-widget-claude", "chat-exporter-widget-gemini",
-    "chat-exporter-widget-copilot", "chat-exporter-widget-perplexity"
+    "chat-exporter-widget-google-ai-mode", "chat-exporter-widget-copilot", "chat-exporter-widget-perplexity"
   ]);
   assert.ok(registrations.find((item) => item.id.endsWith("perplexity")).matches.includes("https://www.perplexity.ai/*"));
+  assert.ok(registrations.find((item) => item.id.endsWith("google-ai-mode")).matches.includes("https://labs.google.com/gemini*"));
   assert.deepEqual(removed, ["chat-exporter-widget-mistral"]);
   assert.ok(Object.values(stored.at(-1).settingsV2.enabledSites).every(Boolean));
 });

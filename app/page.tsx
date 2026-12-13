@@ -36,7 +36,7 @@ const copy = {
     privacyNote: "Your conversation stays on your device.",
     coreLabel: "Supported AI chat platforms",
     platforms: "Built for the AI tools you already use",
-    platformsBody: "Five supported AI chat platforms.",
+    platformsBody: "Six supported AI chat platforms, including Google AI Mode.",
     howEyebrow: "Three deliberate steps",
     howTitle: "Fast when it can be. Honest when it can’t.",
     steps: [
@@ -63,7 +63,7 @@ const copy = {
     privacyTitle: "There is no conversation server to trust.",
     privacyBody: "Chat Exporter runs only on the listed AI-chat sites so its quick action can appear automatically. Transcripts are formatted inside your browser and saved to your device. We do not run analytics, create user accounts or receive conversation content.",
     privacyCards: [
-      ["AI-chat sites only", "Access is limited to five listed AI-chat services and their fixed domains—not your general browsing history."],
+      ["AI-chat sites only", "Access is limited to six listed AI-chat services and their fixed domains—not your general browsing history."],
       ["No remote code", "All executable code ships inside the reviewed extension package."],
       ["Local preferences", "Interface and export defaults are stored locally. Chats and conversation URLs are not saved by the extension."]
     ],
@@ -73,7 +73,7 @@ const copy = {
       ["activeTab", "Provide popup export when you deliberately invoke the toolbar action."],
       ["scripting", "Run only the extractor and in-chat widget bundled in the reviewed package."],
       ["storage", "Remember interface and export preferences locally; never store chat content."],
-      ["site access", "Show the widget automatically only on five explicitly listed AI-chat services and their fixed domains."]
+      ["site access", "Show the widget automatically only on six explicitly listed AI-chat services and their fixed domains."]
     ],
     faq: "Questions worth answering before install",
     faqs: [
