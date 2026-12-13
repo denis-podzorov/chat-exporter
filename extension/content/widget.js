@@ -92,7 +92,7 @@
     @media(prefers-reduced-motion:reduce){.ce-button{transition:none}}
   ` });
   const icon = chrome.runtime.getURL("icons/icon48.png");
-  const toggle = el("button", { class: "ce-button", type: "button", "aria-label": "Chat Exporter" }, [el("img", { src: icon, alt: "" })]);
+  const toggle = el("button", { class: "ce-button", type: "button", "aria-label": "AIChartExporterF" }, [el("img", { src: icon, alt: "" })]);
   const panel = el("section", { class: "ce-panel", hidden: "" });
   shadow.append(style, toggle, panel);
   document.documentElement.append(host);

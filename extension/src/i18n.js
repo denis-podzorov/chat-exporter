@@ -1,12 +1,12 @@
 globalThis.I18N = {
   en: {
-    title: "Chat Exporter",
+    title: "AIChartExporterF",
     byline: "by Tom Raz",
     subtitle: "Private, local AI chat export",
     settings: "Settings",
     settingsBody: "Choose export defaults and turn the in-chat button off where you do not need it.",
     widgetTipTitle: "Also available inside your chats",
-    widgetTipBody: "Look for the colored Chat Exporter button beside the message box.",
+    widgetTipBody: "Look for the colored AIChartExporterF button beside the message box.",
     gotIt: "Got it",
     dismiss: "Dismiss",
     language: "Language",
@@ -58,13 +58,13 @@ globalThis.I18N = {
     privacyDetails: "Conversation content stays in this browser and is not sent to us or any third party."
   },
   he: {
-    title: "Chat Exporter",
+    title: "AIChartExporterF",
     byline: "מאת Tom Raz",
     subtitle: "ייצוא שיחות AI פרטי ומקומי",
     settings: "הגדרות",
     settingsBody: "בחרו ברירות מחדל וכבו את הכפתור בתוך הצ׳אט באתרים שבהם אינכם צריכים אותו.",
     widgetTipTitle: "זמין גם בתוך הצ׳אטים",
-    widgetTipBody: "חפשו את הכפתור הצבעוני של Chat Exporter ליד תיבת ההקלדה.",
+    widgetTipBody: "חפשו את הכפתור הצבעוני של AIChartExporterF ליד תיבת ההקלדה.",
     gotIt: "הבנתי",
     dismiss: "הסתרה",
     language: "שפה",
