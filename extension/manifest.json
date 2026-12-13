@@ -11,6 +11,7 @@
     "https://chat.openai.com/*",
     "https://claude.ai/*",
     "https://gemini.google.com/*",
+    "https://labs.google.com/gemini*",
     "https://copilot.microsoft.com/*",
     "https://perplexity.ai/*",
     "https://www.perplexity.ai/*"
@@ -20,8 +21,8 @@
     "resources": ["icons/icon48.png"],
     "matches": [
       "https://chatgpt.com/*", "https://chat.openai.com/*", "https://claude.ai/*",
-      "https://gemini.google.com/*", "https://copilot.microsoft.com/*", "https://perplexity.ai/*",
-      "https://www.perplexity.ai/*"
+      "https://gemini.google.com/*", "https://labs.google.com/gemini*", "https://copilot.microsoft.com/*",
+      "https://perplexity.ai/*", "https://www.perplexity.ai/*"
     ]
   }],
   "browser_specific_settings": {

@@ -27,6 +27,15 @@
       composer: ['input-area-v2', 'rich-textarea', 'form:has([contenteditable="true"])']
     },
     {
+      // Google AI Mode runs inside the Gemini app on labs.google.com; the path prefix keeps it distinct from classic Gemini.
+      id: "google-ai-mode", name: "Google AI Mode", hosts: ["labs.google.com/gemini"], status: "beta", deep: true,
+      icon: "platforms/google-ai-mode.png", accent: "#4285f4",
+      user: ['[data-testid="user-query"]', '[data-test-id="user-query"]', "user-query", ".user-query"],
+      assistant: ['[data-renderer="markdown"]', "model-response", ".model-response", '[data-test-id="model-response"]'],
+      model: ['button[aria-label^="Open mode picker" i]', 'button[aria-label*="model" i]', '[data-test-id*="model"]'],
+      composer: ['input-area-v2', 'rich-textarea', 'form:has([contenteditable="true"])']
+    },
+    {
       id: "copilot", name: "Copilot", hosts: ["copilot.microsoft.com"], status: "supported",
       icon: "platforms/copilot.png", accent: "#7c3aed",
       user: ['[data-role="user"]', '[data-content="user-message"]', '[data-testid*="user-message"]'],
@@ -52,16 +61,18 @@
   };
 
   function hostMatches(host, candidate) {
+    if (candidate.includes("/")) return host.startsWith(candidate);
     return host === candidate || host.endsWith(`.${candidate}`);
   }
 
-  function select(host) {
+  function select(host, pathname = "/") {
     const normalized = String(host || "").replace(/^www\./, "");
-    return platforms.find((platform) => platform.hosts.some((candidate) => hostMatches(normalized, candidate))) || generic;
+    const target = `${normalized}${pathname || "/"}`;
+    return platforms.find((platform) => platform.hosts.some((candidate) => hostMatches(target, candidate))) || generic;
   }
 
   function origins(platform) {
-    return platform.hosts.map((host) => `https://${host}/*`);
+    return platform.hosts.map((host) => `https://${host}*`);
   }
 
   global.ChatExporterPlatforms = { platforms, generic, select, origins };

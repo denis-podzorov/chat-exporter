@@ -368,8 +368,8 @@
 
   function cleanTitle(value) {
     return (value || "")
-      .replace(/^(ChatGPT|Claude|Gemini|Microsoft Copilot|Perplexity)\s[-–|]\s/i, "")
-      .replace(/\s[-–|]\s(ChatGPT|Claude|Gemini|Microsoft Copilot|Perplexity).*$/i, "")
+      .replace(/^(ChatGPT|Claude|Gemini|Google AI Mode|Microsoft Copilot|Perplexity)\s[-–|]\s/i, "")
+      .replace(/\s[-–|]\s(ChatGPT|Claude|Gemini|Google AI Mode|Microsoft Copilot|Perplexity).*$/i, "")
       .replace(/\s+/g, " ")
       .trim()
       .slice(0, 120);
@@ -380,7 +380,7 @@
    global.__CHAT_EXPORTER_CANCEL__ = false;
    try {
     const host = location.hostname.replace(/^www\./, "");
-    const adapter = registry.select(host);
+    const adapter = registry.select(host, location.pathname);
     let extraction = await loadAndExtract(adapter);
 
     if (adapter === registry.generic && extraction.messages.length < 2) {

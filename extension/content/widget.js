@@ -4,7 +4,7 @@
   if (global.__CHAT_EXPORTER_WIDGET__) return;
   global.__CHAT_EXPORTER_WIDGET__ = true;
 
-  const adapter = global.ChatExporterPlatforms?.select(location.hostname);
+  const adapter = global.ChatExporterPlatforms?.select(location.hostname, location.pathname);
   if (!adapter || adapter.id === "generic") return;
 
   const copy = {
