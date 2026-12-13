@@ -1,6 +1,6 @@
 {
   "extensionName": {
-    "message": "Chat Exporter by Tom Raz"
+    "message": "AIChartExporterF"
   },
   "extensionDescription": {
     "message": "Export AI chats to Markdown or text locally, with full-chat verification and safe ZIPs for long conversations."

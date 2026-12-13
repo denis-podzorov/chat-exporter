@@ -81,7 +81,7 @@ async function syncWidgetRegistrations() {
       errors.push({ platform: platform.id, error: String(error?.message || error) });
     }
   }
-  if (errors.length) console.warn("Chat Exporter could not register some widgets", errors);
+  if (errors.length) console.warn("AIChartExporterF could not register some widgets", errors);
   return settings;
 }
 

@@ -34,8 +34,8 @@
 
   function continuationHeader(index, total, format) {
     return format === "txt"
-      ? `Chat Exporter — continuation ${index}/${total}\n${"=".repeat(48)}\n\n`
-      : `# Chat Exporter — continuation ${index}/${total}\n\n---\n\n`;
+      ? `AIChartExporterF — continuation ${index}/${total}\n${"=".repeat(48)}\n\n`
+      : `# AIChartExporterF — continuation ${index}/${total}\n\n---\n\n`;
   }
 
   function splitConversation(extraction, options, maxBytes = DEFAULT_PART_BYTES) {

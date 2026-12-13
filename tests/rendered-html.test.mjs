@@ -8,7 +8,7 @@ async function render(path = "index.html") {
 
 test("exports the product page with accurate launch content", async () => {
   const html = await render();
-  assert.match(html, /<title>Chat Exporter by Tom Raz/);
+  assert.match(html, /<title>AIChartExporterF/);
   assert.match(html, /Keep the conversation/);
   assert.match(html, /Chrome/);
   assert.match(html, /Edge/);
