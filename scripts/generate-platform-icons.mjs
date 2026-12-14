@@ -10,6 +10,7 @@ const icons = [
   { id: "google-ai-mode", light: "https://svgl.app/library/gemini.svg" },
   { id: "copilot", light: "https://svgl.app/library/microsoft-copilot.svg" },
   { id: "perplexity", light: "https://svgl.app/library/perplexity.svg" },
+  { id: "deepseek", light: "https://svgl.app/library/deepseek.svg" },
 ];
 
 await mkdir(output, { recursive: true });

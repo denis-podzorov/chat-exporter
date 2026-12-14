@@ -2,6 +2,11 @@
 
 All notable changes to Chat Exporter are documented here.
 
+## Unreleased
+
+- Added DeepSeek (beta) support for `chat.deepseek.com`: extracts both user prompts and AI answers, with an automatic in-chat widget and host access limited to that domain.
+- Fixed export missing user messages on sites that were only handled by the experimental generic adapter.
+
 ## 2.0.1 — Popup hotfix 2026-08-31
 
 - Fixed the toolbar popup collapsing to header and footer only in Chromium browsers.

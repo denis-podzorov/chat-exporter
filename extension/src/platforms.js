@@ -51,6 +51,15 @@
       model: ['[data-testid*="model"]', 'button[aria-label*="model" i]'],
       composer: ['[contenteditable="true"][role="textbox"]', 'form:has(textarea)', '[data-testid*="composer"]', 'textarea']
     },
+    {
+      // DeepSeek renders each turn as .ds-message; the user bubble is .fbb737a4 and answers use the .ds-markdown renderer.
+      id: "deepseek", name: "DeepSeek", hosts: ["chat.deepseek.com"], status: "beta",
+      icon: "platforms/deepseek.png", accent: "#4d6bfe",
+      user: ['.ds-message .fbb737a4', '.fbb737a4', '.ds-collapsible-text > div > span'],
+      assistant: ['.ds-message .ds-markdown', '.ds-markdown'],
+      model: [],
+      composer: ['textarea#chat-input', 'textarea', '[contenteditable="true"]']
+    },
   ];
 
   const generic = {

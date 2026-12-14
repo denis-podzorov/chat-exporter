@@ -46,6 +46,7 @@ Supported services:
 - Gemini
 - Microsoft Copilot
 - Perplexity
+- DeepSeek (beta)
 
 Key features:
 - Automatic in-chat quick action plus a complete toolbar popup
@@ -72,12 +73,12 @@ Version 2.0.1 fixes the toolbar popup collapsing to its header and footer in Chr
 
 ### Reviewer notes
 
-1. Open a conversation on ChatGPT, Claude, Gemini, Copilot or Perplexity. The extension does not implement or bypass the service login; reviewers may use their own test account.
+1. Open a conversation on ChatGPT, Claude, Gemini, Copilot, Perplexity or DeepSeek. The extension does not implement or bypass the service login; reviewers may use their own test account.
 2. Reload the chat page once after installing the update. The Chat Exporter icon should appear automatically near the composer; if an anchor is unavailable, it appears as a floating button.
 3. Open the in-chat panel or toolbar popup. Quick export reports Loaded and shows the messages currently present in the page.
 4. Select Verify full conversation to exercise progress, cancellation and Complete/Partial reporting.
 5. Select Markdown or Text, then Download or Copy. Partial downloads require confirmation.
-6. Settings can disable the widget per service; all five service toggles are enabled by default.
+6. Settings can disable the widget per service; all seven service toggles are enabled by default.
 
 The package makes no extension-originated network requests, contains no analytics or remote code, and does not store conversation content or conversation URLs.
 
@@ -97,7 +98,7 @@ Stores `settingsV2` locally: language, enabled services, default format, selecte
 
 ### Host/site access justification
 
-Required access is limited to the explicitly listed ChatGPT, Claude, Gemini, Copilot and Perplexity domains. It allows the Chat Exporter quick action to appear automatically and read the loaded conversation only on those services. No wildcard access to unrelated websites is requested.
+Required access is limited to the explicitly listed ChatGPT, Claude, Gemini, DeepSeek, Copilot and Perplexity domains. It allows the Chat Exporter quick action to appear automatically and read the loaded conversation only on those services. No wildcard access to unrelated websites is requested.
 
 ### Remote code
 
@@ -139,7 +140,7 @@ Chat Exporter יוצר עותק מקומי, נקי וקריא של שיחת AI �
 
 שיחות ארוכות נתמכות. כאשר התוכן שנבחר גדול מ־10MiB ב־UTF-8, התוסף יוצר ZIP יחיד עם חלקים ממוספרים. הפיצול מתבצע רק בין הודעות ולעולם לא באמצע הודעה. ה־ZIP כולל manifest עם ספירות, טווחי הודעות, גדלים, הגדרות ו־SHA-256 לכל חלק.
 
-שירותים נתמכים: ChatGPT, Claude, Gemini, Microsoft Copilot ו־Perplexity.
+שירותים נתמכים: ChatGPT, Claude, Gemini, Microsoft Copilot, Perplexity ו־DeepSeek (beta).
 
 כל העיבוד מתבצע במכשיר. אין חשבון תוסף, אנליטיקה, פרסום, שרת שיחות או קוד מרוחק.
 

@@ -1,5 +1,7 @@
 # ToDoPlan — экспорт чатов Google AI Mode (`google.com/search?udm=50`)
 
+> Дополнительная доработка: флаг «копировать размышления модели» (DeepSeek think-блоки) — отдельный план в [`ToDoPlan-ThinkBlocks.md`](ToDoPlan-ThinkBlocks.md). Там же зафиксирован P0-баг: общий селектор `.ds-markdown` экспортирует размышления как второй ответ.
+
 ## 0. Контекст
 
 Нужно добавить поддержку чатов Google Поиска в режиме AI Mode. Пример URL:

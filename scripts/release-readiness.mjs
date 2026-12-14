@@ -61,7 +61,7 @@ assert.ok(renderedHome.includes(`Version ${expectedVersion}`), "Rendered website
 assert.doesNotMatch(renderedHome, /Grok/);
 assert.doesNotMatch(renderedHome, /Mistral/);
 assert.match(renderedPrivacy, /settingsV2/);
-assert.match(renderedPrivacy, /five explicitly listed AI-chat services/);
+assert.match(renderedPrivacy, /seven explicitly listed AI-chat services/);
 
 const expectedAssets = [
   ["extension/icons/icon128.png", 128, 128],

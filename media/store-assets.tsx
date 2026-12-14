@@ -117,7 +117,7 @@ const Popup = ({locale, slide}: {locale: Locale; slide: Slide}) => {
         {slide === 5 && <>
           <h3 style={{...popupTitle, marginBottom: 10}}>{t('Supported platforms', 'פלטפורמות נתמכות')}</h3>
           <div style={{display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 7}}>
-            {['ChatGPT', 'Claude', 'Gemini', 'Copilot', 'Perplexity'].map((name) => <div key={name} style={{padding: '10px 8px', borderRadius: 10, background: '#f5f8fc', color: '#1c2940', fontSize: 13, fontWeight: 750, textAlign: 'center', border: '1px solid #e1e8f2'}}>{name}</div>)}
+            {['ChatGPT', 'Claude', 'Gemini', 'Copilot', 'Perplexity', 'DeepSeek'].map((name) => <div key={name} style={{padding: '10px 8px', borderRadius: 10, background: '#f5f8fc', color: '#1c2940', fontSize: 13, fontWeight: 750, textAlign: 'center', border: '1px solid #e1e8f2'}}>{name}</div>)}
           </div>
           <p style={{fontSize: 11, color: '#7b8798', lineHeight: 1.4, marginTop: 10}}>{t('If a page cannot be read, Chat Exporter tells you before you export.', 'אם לא ניתן לקרוא עמוד, Chat Exporter מציג זאת לפני הייצוא.')}</p>
         </>}

@@ -368,8 +368,8 @@
 
   function cleanTitle(value) {
     return (value || "")
-      .replace(/^(ChatGPT|Claude|Gemini|Google AI Mode|Microsoft Copilot|Perplexity)\s[-–|]\s/i, "")
-      .replace(/\s[-–|]\s(ChatGPT|Claude|Gemini|Google AI Mode|Microsoft Copilot|Perplexity).*$/i, "")
+      .replace(/^(ChatGPT|Claude|Gemini|Google AI Mode|Microsoft Copilot|Perplexity|DeepSeek)\s[-–|]\s/i, "")
+      .replace(/\s[-–|]\s(ChatGPT|Claude|Gemini|Google AI Mode|Microsoft Copilot|Perplexity|DeepSeek).*$/i, "")
       .replace(/\s+/g, " ")
       .trim()
       .slice(0, 120);

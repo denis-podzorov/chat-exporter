@@ -12,6 +12,7 @@ const cases = [
   ["google-ai-mode", "https://labs.google.com/gemini?q=test", "Google AI Mode"],
   ["copilot", "https://copilot.microsoft.com/chats/test", "Copilot"],
   ["perplexity", "https://www.perplexity.ai/search/test", "Perplexity"],
+  ["deepseek", "https://chat.deepseek.com/a/chat/s/test", "DeepSeek"],
 ];
 
 async function extractFixture(name, url, mode = "quick") {
@@ -32,7 +33,7 @@ for (const [name, url, platform] of cases) {
     const result = await extractFixture(name, url);
     assert.equal(result.ok, true);
     assert.equal(result.platform, platform);
-    assert.equal(result.supportStatus, name === "google-ai-mode" ? "beta" : "supported");
+    assert.equal(result.supportStatus, ["google-ai-mode", "deepseek"].includes(name) ? "beta" : "supported");
     assert.equal(result.completeness, "loaded");
     assert.equal(result.scanMode, "quick");
     assert.equal(result.messages.length, 2);
