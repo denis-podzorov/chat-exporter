@@ -55,3 +55,53 @@ test("rejects an empty role selection and sanitizes filenames", () => {
   assert.equal(safeFilename('Launch: review / "final"?'), "Launch-review-final");
   assert.equal(stripMarkdown("**Bold** and [link](https://example.com)"), "Bold and link");
 });
+
+const reasoningExtraction = {
+  platform: "DeepSeek",
+  title: "Reasoning test",
+  model: "DeepSeek R1",
+  completeness: "complete",
+  messages: [
+    { role: "user", text: "Question" },
+    { role: "reasoning", text: "Draft line one\n**Draft** line two" },
+    { role: "assistant", text: "Final answer" }
+  ]
+};
+
+test("omits reasoning by default from Markdown and plain text", () => {
+  for (const format of ["md", "txt"]) {
+    const result = buildContent({ extraction: reasoningExtraction, includeUser: true, includeAssistant: true, includeMeta: true, includeUrl: false, currentUrl: "", format, language: "en", date: new Date("2026-07-19T12:00:00Z") });
+    assert.doesNotMatch(result, /Draft line|Model reasoning|Reasoning blocks|חשיבת/);
+    assert.match(result, /Question/);
+    assert.match(result, /Final answer/);
+    assert.match(result, /(?:\*\*Total messages:\*\*|Total messages:) 2/);
+  }
+});
+
+test("renders optional reasoning as a localized Markdown blockquote with counts", () => {
+  const result = buildContent({ extraction: reasoningExtraction, includeUser: true, includeAssistant: true, includeReasoning: true, includeMeta: true, includeUrl: false, currentUrl: "", format: "md", language: "en", date: new Date("2026-07-19T12:00:00Z") });
+  assert.match(result, /### Model reasoning/);
+  assert.match(result, /^> Draft line one$/m);
+  assert.match(result, /^> \*\*Draft\*\* line two$/m);
+  assert.match(result, /^## Assistant$/m);
+  assert.match(result, /\*\*Total messages:\*\* 3/);
+  assert.match(result, /\*\*AI responses:\*\* 1/);
+  assert.match(result, /\*\*Reasoning blocks:\*\* 1/);
+});
+
+test("renders Hebrew plain-text reasoning with a prefix and indentation", () => {
+  const result = buildContent({ extraction: reasoningExtraction, includeUser: false, includeAssistant: false, includeReasoning: true, includeMeta: true, includeUrl: false, currentUrl: "", format: "txt", language: "he", date: new Date("2026-07-19T12:00:00Z") });
+  assert.match(result, /^\[חשיבת המודל\]$/m);
+  assert.match(result, /^  Draft line one$/m);
+  assert.match(result, /^  Draft line two$/m);
+  assert.doesNotMatch(result, /\*\*Draft\*\*/);
+  assert.match(result, /^הודעות בסך הכול: 1$/m);
+  assert.match(result, /^בלוקי חשיבה: 1$/m);
+  assert.match(result, /^תגובות AI: 0$/m);
+});
+
+test("accepts reasoning as the only selected role", () => {
+  const result = buildContent({ extraction: reasoningExtraction, includeUser: false, includeAssistant: false, includeReasoning: true, includeMeta: false, includeUrl: false, currentUrl: "", format: "md", language: "en" });
+  assert.match(result, /^### Model reasoning$/m);
+  assert.doesNotMatch(result, /## (?:User|Assistant)/);
+});

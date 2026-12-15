@@ -11,7 +11,8 @@
   function filteredMessages(extraction, options) {
     return (extraction.messages || []).filter((message) =>
       (message.role === "user" && options.includeUser) ||
-      (message.role === "assistant" && options.includeAssistant));
+      (message.role === "assistant" && options.includeAssistant) ||
+      (message.role === "reasoning" && options.includeReasoning === true));
   }
 
   function renderMessage(extraction, message, options) {
@@ -39,7 +40,7 @@
   }
 
   function splitConversation(extraction, options, maxBytes = DEFAULT_PART_BYTES) {
-    if (!options.includeUser && !options.includeAssistant) throw new Error("empty_selection");
+    if (!options.includeUser && !options.includeAssistant && options.includeReasoning !== true) throw new Error("empty_selection");
     const messages = filteredMessages(extraction, options);
     const metadata = renderMetadata(extraction, options);
     const continuationReserve = byteLength(continuationHeader(999999, 999999, options.format));
@@ -186,10 +187,12 @@
       totalMessages: split.messages.length,
       userMessages: split.messages.filter((message) => message.role === "user").length,
       assistantMessages: split.messages.filter((message) => message.role === "assistant").length,
+      reasoningMessages: split.messages.filter((message) => message.role === "reasoning").length,
       format: extension,
       settings: {
         includeUser: options.includeUser,
         includeAssistant: options.includeAssistant,
+        includeReasoning: options.includeReasoning === true,
         includeMetadata: options.includeMeta,
         includeUrl: options.includeUrl
       },

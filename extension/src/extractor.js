@@ -81,8 +81,10 @@
   function extractWithAdapter(adapter) {
     const userElements = querySelectors(adapter.user, adapter.deep);
     const assistantElements = querySelectors(adapter.assistant, adapter.deep);
+    const reasoningElements = querySelectors(adapter.reasoning || [], adapter.deep);
     const tagged = [
       ...userElements.map((element) => ({ role: "user", element })),
+      ...reasoningElements.map((element) => ({ role: "reasoning", element })),
       ...assistantElements.map((element) => ({ role: "assistant", element }))
     ];
 
@@ -96,7 +98,7 @@
 
     return tagged
       .filter(({ element }, index, list) => !list.some((other, otherIndex) => otherIndex !== index && other.element.contains(element)))
-      .map(({ role, element }) => ({ role, text: normalizeMessageText(adapter, role, toMarkdown(element)), element, turnId: stableTurnId(element) }))
+      .map(({ role, element }) => ({ role, text: normalizeMessageText(adapter, role, toMarkdown(element, adapter)), element, turnId: stableTurnId(element) }))
       .filter((message) => message.text.length > 0);
   }
 
@@ -114,6 +116,9 @@
   }
 
   function normalizeMessageText(adapter, role, value) {
+    if (adapter.id === "deepseek" && role === "reasoning") {
+      return value.replace(/^Thought for [^\n]*\n?/i, "").trim();
+    }
     if (adapter.id !== "gemini") return value;
     const label = role === "user" ? "You said" : "Gemini said";
     return value.replace(new RegExp(`^${label}\\s*`, "i"), "").trim();
@@ -128,8 +133,24 @@
     }
   }
 
-  function toMarkdown(element) {
+  function toMarkdown(element, adapter) {
     const root = element.shadowRoot || element;
+    const ignoreSelectors = adapter?.ignore || [];
+    const blockDivs = adapter?.blockDivs === true;
+
+    function isIgnored(node) {
+      if (node.id === "chat-exporter-widget-host") return true;
+      if (!ignoreSelectors.length || !node.matches) return false;
+      return ignoreSelectors.some((selector) => {
+        try { return node.matches(selector); } catch { return false; }
+      });
+    }
+
+    function isHidden(node) {
+      if (node.hasAttribute?.("hidden")) return true;
+      const style = (node.getAttribute?.("style") || "").replace(/\s+/g, "").toLowerCase();
+      return /(?:^|;)(?:display:none|visibility:hidden)(?:;|$)/.test(style);
+    }
 
     function walk(node, listIndex = null) {
       if (node.nodeType === Node.TEXT_NODE) return node.textContent || "";
@@ -140,10 +161,12 @@
 
       const tag = node.tagName.toLowerCase();
       if (["script", "style", "svg", "button", "nav", "header", "footer", "textarea", "input"].includes(tag)) return "";
+      if (isIgnored(node) || isHidden(node)) return "";
       if (node.getAttribute("aria-hidden") === "true") return "";
       if (node.shadowRoot) return walk(node.shadowRoot);
 
       const inner = () => Array.from(node.childNodes).map((child) => walk(child)).join("");
+      if (tag === "div" && blockDivs) return `\n\n${inner()}\n\n`;
       if (tag === "pre") {
         const code = node.querySelector("code");
         const language = (code?.className.match(/language-([\w-]+)/) || [])[1] || "";
@@ -158,9 +181,11 @@
       if (tag === "hr") return "\n\n---\n\n";
       if (tag === "blockquote") return `\n\n> ${inner().trim().replace(/\n/g, "\n> ")}\n\n`;
       if (tag === "li") {
+        const content = inner().trim();
+        if (!content) return "";
         const parent = node.parentElement;
         const index = parent?.tagName.toLowerCase() === "ol" ? Array.from(parent.children).indexOf(node) + 1 : listIndex;
-        return `\n${index ? `${index}.` : "-"} ${inner().trim()}`;
+        return `\n${index ? `${index}.` : "-"} ${content}`;
       }
       if (tag === "ul" || tag === "ol") return `\n${inner()}\n`;
       if (tag === "a") {
@@ -265,7 +290,7 @@
 
   async function loadAndExtract(adapter) {
     let initial = extractWithAdapter(adapter);
-    if (initial.length < 2) return { messages: initial, completeness: "loaded", warnings: [] };
+    if (initial.length < 2) return { messages: initial.map(stripElement), completeness: "loaded", warnings: [] };
 
     const container = findScrollContainer(initial);
     const range = scrollRange(container);
@@ -368,11 +393,37 @@
 
   function cleanTitle(value) {
     return (value || "")
-      .replace(/^(ChatGPT|Claude|Gemini|Google AI Mode|Microsoft Copilot|Perplexity|DeepSeek)\s[-–|]\s/i, "")
-      .replace(/\s[-–|]\s(ChatGPT|Claude|Gemini|Google AI Mode|Microsoft Copilot|Perplexity|DeepSeek).*$/i, "")
+      .replace(/^(ChatGPT|Claude|Gemini|Google AI Mode(?: \(Labs\))?|Google AI Search|Microsoft Copilot|Perplexity|DeepSeek|Qwen)\s[-–|]\s/i, "")
+      .replace(/\s[-–|]\s(ChatGPT|Claude|Gemini|Google AI Mode(?: \(Labs\))?|Google AI Search|Microsoft Copilot|Perplexity|DeepSeek|Qwen).*$/i, "")
       .replace(/\s+/g, " ")
       .trim()
       .slice(0, 120);
+  }
+
+  function initialQuery() {
+    try { return (new URLSearchParams(location.search).get("q") || "").trim(); } catch { return ""; }
+  }
+
+  function sameText(a, b) {
+    return String(a || "").replace(/\s+/g, " ").trim().toLocaleLowerCase() === String(b || "").replace(/\s+/g, " ").trim().toLocaleLowerCase();
+  }
+
+  function withInitialQuery(adapter, messages) {
+    if (!adapter.initialUserFromQuery || adapter === registry.generic) return messages;
+    const query = initialQuery();
+    if (!query) return messages;
+    if (messages.some((message) => message.role === "user" && sameText(message.text, query))) return messages;
+    return [{ role: "user", text: query, turnId: "url:q" }, ...messages];
+  }
+
+  function resolveTitle(adapter) {
+    const cleaned = cleanTitle(document.title);
+    if (adapter.titleFromQuery && adapter !== registry.generic) {
+      const genericTitle = !cleaned || /^google(?: search)?$/i.test(cleaned) || /^search$/i.test(cleaned);
+      const query = initialQuery();
+      if (genericTitle && query) return cleanTitle(query);
+    }
+    return cleaned;
   }
 
   async function run(mode = "quick") {
@@ -380,8 +431,9 @@
    global.__CHAT_EXPORTER_CANCEL__ = false;
    try {
     const host = location.hostname.replace(/^www\./, "");
-    const adapter = registry.select(host, location.pathname);
+    const adapter = registry.select(host, location.pathname, location.search);
     let extraction = await loadAndExtract(adapter);
+    extraction = { ...extraction, messages: withInitialQuery(adapter, extraction.messages) };
 
     if (adapter === registry.generic && extraction.messages.length < 2) {
       return { ok: false, code: "unsupported" };
@@ -390,6 +442,12 @@
     const warnings = [...extraction.warnings];
     if (adapter.status === "beta") warnings.push("beta");
     if (adapter.status === "experimental") warnings.push("fallback");
+    const title = resolveTitle(adapter) || `${adapter.name} conversation`;
+    const counts = {
+      user: extraction.messages.filter((message) => message.role === "user").length,
+      assistant: extraction.messages.filter((message) => message.role === "assistant").length,
+      reasoning: extraction.messages.filter((message) => message.role === "reasoning").length
+    };
 
     return {
       ok: extraction.messages.length > 0,
@@ -397,9 +455,10 @@
       adapter: adapter.id,
       supportStatus: adapter.status,
       model: detectModel(adapter),
-      title: cleanTitle(document.title) || `${adapter.name} conversation`,
-      filenameTitle: cleanTitle(document.title) || `${adapter.name} conversation`,
+      title,
+      filenameTitle: title,
       messages: extraction.messages,
+      counts,
       completeness: extraction.completeness,
       partialReason: extraction.partialReason || "",
       scanMode: extractionMode,

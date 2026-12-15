@@ -9,10 +9,12 @@ const cases = [
   ["chatgpt", "https://chatgpt.com/c/test", "ChatGPT"],
   ["claude", "https://claude.ai/chat/test", "Claude"],
   ["gemini", "https://gemini.google.com/app/test", "Gemini"],
-  ["google-ai-mode", "https://labs.google.com/gemini?q=test", "Google AI Mode"],
+  ["google-ai-mode", "https://labs.google.com/gemini?q=test", "Google AI Mode (Labs)"],
+  ["google-search-ai-mode", "https://www.google.com/search?udm=50&q=Plan+a+weekend+trip+to+Boston", "Google AI Search"],
   ["copilot", "https://copilot.microsoft.com/chats/test", "Copilot"],
   ["perplexity", "https://www.perplexity.ai/search/test", "Perplexity"],
   ["deepseek", "https://chat.deepseek.com/a/chat/s/test", "DeepSeek"],
+  ["qwen", "https://chat.qwen.ai/c/test", "Qwen"],
 ];
 
 async function extractFixture(name, url, mode = "quick") {
@@ -33,13 +35,23 @@ for (const [name, url, platform] of cases) {
     const result = await extractFixture(name, url);
     assert.equal(result.ok, true);
     assert.equal(result.platform, platform);
-    assert.equal(result.supportStatus, ["google-ai-mode", "deepseek"].includes(name) ? "beta" : "supported");
+    assert.equal(result.supportStatus, ["google-ai-mode", "google-search-ai-mode", "deepseek", "qwen"].includes(name) ? "beta" : "supported");
     assert.equal(result.completeness, "loaded");
     assert.equal(result.scanMode, "quick");
-    assert.equal(result.messages.length, 2);
-    assert.deepEqual(Array.from(result.messages, (message) => String(message.role)), ["user", "assistant"]);
+    const expectedRoles = name === "deepseek" ? ["user", "reasoning", "assistant"] : ["user", "assistant"];
+    assert.deepEqual(Array.from(result.messages, (message) => String(message.role)), expectedRoles);
   });
 }
+
+test("extracts Qwen user and assistant content without message action labels", async () => {
+  const result = await extractFixture("qwen", "https://chat.qwen.ai/c/test");
+  assert.equal(result.messages[0].text, "Outline the quarterly migration plan.");
+  assert.match(result.messages[1].text, /The migration has three phases\./);
+  assert.doesNotMatch(result.messages[1].text, /Copy|Regenerate/);
+  assert.equal(result.counts.user, 1);
+  assert.equal(result.counts.assistant, 1);
+  assert.equal(result.counts.reasoning, 0);
+});
 
 test("preserves code and tables while removing unsafe link protocols", async () => {
   const result = await extractFixture("chatgpt", "https://chatgpt.com/c/test");
@@ -133,6 +145,82 @@ test("extracts repeated turns from the current Perplexity structure", async () =
   window.close();
 });
 
+test("keeps DeepSeek reasoning separate from the answer", async () => {
+  const result = await extractFixture("deepseek", "https://chat.deepseek.com/a/chat/s/test");
+  assert.deepEqual(Array.from(result.messages, (message) => String(message.role)), ["user", "reasoning", "assistant"]);
+  assert.match(result.messages[1].text, /scratchpad/i);
+  assert.doesNotMatch(result.messages[2].text, /scratchpad/i);
+  assert.match(result.messages[2].text, /second book continues/);
+  assert.equal(result.counts.user, 1);
+  assert.equal(result.counts.assistant, 1);
+  assert.equal(result.counts.reasoning, 1);
+});
+
+test("exports a DeepSeek answer without a reasoning block unchanged", async () => {
+  const html = '<!doctype html><title>Plain answer - DeepSeek</title><div class="ds-message"><div class="fbb737a4"><span>Hello</span></div><div class="ds-markdown ds-assistant-message-main-content"><p>Hi there</p></div></div><textarea id="chat-input"></textarea>';
+  const window = new Window({ url: "https://chat.deepseek.com/a/chat/s/test" });
+  window.document.write(html); window.document.close();
+  window.__CHAT_EXPORTER_MODE__ = "quick"; window.__CHAT_EXPORTER_RUN_ON_LOAD__ = true;
+  window.eval(platforms); const result = await window.eval(extractor);
+  assert.deepEqual(Array.from(result.messages, (message) => `${message.role}:${message.text}`), ["user:Hello", "assistant:Hi there"]);
+  window.close();
+});
+
+test("ignores an empty DeepSeek reasoning block", async () => {
+  const html = '<!doctype html><title>Empty thoughts - DeepSeek</title><div class="ds-message"><div class="fbb737a4"><span>Hello</span></div><div class="ds-think-content"><div aria-hidden="true"></div></div><div class="ds-markdown ds-assistant-message-main-content"><p>Hi there</p></div></div>';
+  const window = new Window({ url: "https://chat.deepseek.com/a/chat/s/test" });
+  window.document.write(html); window.document.close();
+  window.__CHAT_EXPORTER_MODE__ = "quick"; window.__CHAT_EXPORTER_RUN_ON_LOAD__ = true;
+  window.eval(platforms); const result = await window.eval(extractor);
+  assert.deepEqual(Array.from(result.messages, (message) => String(message.role)), ["user", "assistant"]);
+  window.close();
+});
+
+test("recovers the first Google AI Search question from the URL query", async () => {
+  const html = '<!doctype html><title>Google Search</title><main><div data-renderer="markdown" class="prose"><p>Short answer from AI Mode.</p></div></main>';
+  const window = new Window({ url: "https://www.google.com/search?udm=50&q=How+do+I+start%3F" });
+  window.document.write(html); window.document.close();
+  window.__CHAT_EXPORTER_MODE__ = "quick"; window.__CHAT_EXPORTER_RUN_ON_LOAD__ = true;
+  window.eval(platforms); const result = await window.eval(extractor);
+  assert.equal(result.ok, true);
+  assert.equal(result.platform, "Google AI Search");
+  assert.deepEqual(Array.from(result.messages, (message) => `${message.role}:${message.text}`), ["user:How do I start?", "assistant:Short answer from AI Mode."]);
+  assert.equal(result.messages[0].turnId, "url:q");
+  assert.equal(result.title, "How do I start?");
+  window.close();
+});
+
+test("does not duplicate the Google AI Search question rendered in the DOM", async () => {
+  const result = await extractFixture("google-search-ai-mode", "https://www.google.com/search?udm=50&q=Plan+a+weekend+trip+to+Boston");
+  assert.deepEqual(Array.from(result.messages, (message) => String(message.role)), ["user", "assistant"]);
+  assert.equal(result.messages.filter((message) => message.role === "user").length, 1);
+});
+
+test("extracts the Google AI Search answer container without interface chrome", async () => {
+  const result = await extractFixture("google-search-ai-mode", "https://www.google.com/search?udm=50&q=Plan+a+weekend+trip+to+Boston");
+  assert.equal(result.counts.user, 1);
+  assert.equal(result.counts.assistant, 1);
+  assert.equal(result.messages[0].text, "Plan a weekend trip to Boston");
+  const answer = result.messages[1].text;
+  assert.match(answer, /Here is a two-day plan with museums, food stops and a harbor walk\./);
+  assert.match(answer, /\*\*Day one\*\*: Start with the museum district/);
+  assert.match(answer, /- \*\*Morning\*\*: Harbor walk and breakfast\./);
+  assert.match(answer, /\*\*Day two\*\*: Try a food market and an evening concert\./);
+  assert.doesNotMatch(answer, /food stops and a harbor walk\.\*\*Day one\*\*/);
+  assert.doesNotMatch(answer, /AI can make mistakes|Copied to clipboard|Could not copy|Copy text|Good answer|Similar results|Hidden metadata|Hidden reply payload/);
+  assert.equal(result.messages[1].element, undefined);
+});
+
+test("keeps ordinary Google Search pages unsupported", async () => {
+  const window = new Window({ url: "https://www.google.com/search?q=Plan+a+weekend+trip+to+Boston" });
+  window.document.write('<!doctype html><title>Google Search</title><main><div data-testid="user-query"><p>Plan a weekend trip to Boston</p></div><div data-renderer="markdown" class="prose"><p>Search result.</p></div></main>');
+  window.document.close(); window.__CHAT_EXPORTER_MODE__ = "quick"; window.__CHAT_EXPORTER_RUN_ON_LOAD__ = true;
+  window.eval(platforms); const result = await window.eval(extractor);
+  assert.equal(result.ok, false);
+  assert.equal(result.code, "unsupported");
+  window.close();
+});
+
 test("merges overlapping windows without dropping repeated turns with stable ids", () => {
   const window = new Window({ url: "https://chatgpt.com/c/test" });
   window.eval(platforms); window.eval(extractor);
@@ -145,6 +233,11 @@ test("merges overlapping windows without dropping repeated turns with stable ids
   assert.deepEqual(Array.from(sameNodeOverlap, (message) => message.turnId), ["node:1", "node:2"]);
   const legitimateRepeat = merge([{ role: "user", text: "same", turnId: "node:1" }], [{ role: "user", text: "same", turnId: "node:2" }, { role: "assistant", text: "next", turnId: "node:3" }]);
   assert.deepEqual(Array.from(legitimateRepeat, (message) => message.turnId), ["node:1", "node:2", "node:3"]);
+  const reasoningOverlap = merge(
+    [{ role: "user", text: "a", turnId: "node:1" }, { role: "reasoning", text: "draft", turnId: "node:2" }, { role: "assistant", text: "b", turnId: "node:3" }],
+    [{ role: "reasoning", text: "draft", turnId: "node:2" }, { role: "assistant", text: "b", turnId: "node:3" }, { role: "user", text: "c", turnId: "node:4" }]
+  );
+  assert.deepEqual(Array.from(reasoningOverlap, (message) => message.text), ["a", "draft", "b", "c"]);
   const rebuiltTwoTurnOverlap = merge(
     [{ role: "user", text: "a", turnId: "node:1" }, { role: "assistant", text: "b", turnId: "node:2" }],
     [{ role: "user", text: "a", turnId: "node:3" }, { role: "assistant", text: "b", turnId: "node:4" }, { role: "user", text: "c", turnId: "node:5" }]

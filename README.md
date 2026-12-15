@@ -5,7 +5,7 @@
 [![Chrome Web Store](https://img.shields.io/badge/Chrome-Available-4285F4?logo=googlechrome&logoColor=white)](https://chromewebstore.google.com/detail/chat-exporter-by-tom-raz/ljgpghdicijmjojfnhmpefjpipfakoen)
 [![Microsoft Edge Add-ons](https://img.shields.io/badge/Edge-Available-0078D7?logo=microsoftedge&logoColor=white)](https://microsoftedge.microsoft.com/addons/detail/chat-exporter-by-tom-raz/nmmpfdnapkfklcbfgcmkahcjcclophhk)
 [![Firefox Add-ons](https://img.shields.io/badge/Firefox-Available-FF7139?logo=firefoxbrowser&logoColor=white)](https://addons.mozilla.org/he/firefox/addon/chat-exporter-by-tom-raz/)
-[![Version](https://img.shields.io/badge/version-2.0.1-1769E0)](https://github.com/talktome8/chat-exporter/releases)
+[![Version](https://img.shields.io/badge/version-2.1.0-1769E0)](https://github.com/talktome8/chat-exporter/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-087A4F.svg)](LICENSE)
 
 | Install | Browser |
@@ -24,9 +24,9 @@ Everything is processed on the device. The extension has no account, analytics, 
 
 ## Support at a glance
 
-| Area | v2.0.1 support |
+| Area | v2.1.0 support |
 | --- | --- |
-| Supported platforms | ChatGPT, Claude, Gemini, Microsoft Copilot, Perplexity, DeepSeek |
+| Supported platforms | ChatGPT, Claude, Gemini, Google AI Search, Google AI Mode (Labs), Microsoft Copilot, Perplexity, DeepSeek, Qwen |
 | Export formats | Markdown (`.md`), plain text (`.txt`), copy to clipboard |
 | Processing | Local only — conversation content is not sent to Tom Raz or a third party |
 | Languages | English and Hebrew (RTL) |
@@ -34,6 +34,7 @@ Everything is processed on the device. The extension has no account, analytics, 
 ## Features
 
 - Choose user messages, AI responses, or both.
+- Optionally include model reasoning blocks (off by default) as a separate section before the answer.
 - Include optional title, model, date, and conversation URL metadata.
 - Export immediately from the messages already loaded on the page.
 - Use **Check full conversation** when you need the extension to load earlier messages and report a complete, partial, or loaded result.
@@ -43,12 +44,14 @@ Everything is processed on the device. The extension has no account, analytics, 
 
 ## Privacy and permissions
 
-The extension requests `activeTab`, `scripting`, `storage`, and access limited to seven listed AI-chat services and their fixed domains:
+The extension requests `activeTab`, `scripting`, `storage`, and access limited to nine listed AI-chat services and their fixed domains:
 
 - `activeTab` supports export after a toolbar click.
 - `scripting` runs the packaged extractor and registers the in-chat widget.
 - `storage` remembers interface and export preferences locally.
 - Listed host access lets the widget appear automatically. No wildcard website access is requested.
+- On `google.com/search` the widget only activates for AI Mode links (`udm=50`); ordinary search result pages are ignored.
+- Model reasoning is read and formatted locally like the rest of the conversation; its on/off preference is stored in `settingsV2` and defaults to off.
 
 Read the full [Privacy Policy](PRIVACY.md) and [Security Policy](SECURITY.md).
 
@@ -65,7 +68,7 @@ To load the extension locally, use `dist/extension-builds/chrome` or `dist/exten
 
 ## Release assets
 
-Store-specific 2.0.1 ZIPs are produced under `dist/`. `npm run release:verify` confirms the version inside every archive and prints its SHA-256 checksum.
+Store-specific 2.1.0 ZIPs are produced under `dist/`. `npm run release:verify` confirms the version inside every archive and prints its SHA-256 checksum.
 
 ## Support and contributions
 

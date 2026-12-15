@@ -1,6 +1,6 @@
 {
   "name": "chat-exporter-by-tom-raz",
-  "version": "2.0.1",
+  "version": "2.1.0",
   "private": true,
   "engines": {
     "node": ">=22.13.0"
@@ -8,7 +8,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "test": "node --test tests/manifest.test.mjs tests/background.test.mjs tests/format.test.mjs tests/archive.test.mjs tests/extractor.test.mjs tests/popup.test.mjs tests/widget.test.mjs",
+    "test": "node --test tests/manifest.test.mjs tests/background.test.mjs tests/format.test.mjs tests/archive.test.mjs tests/platforms.test.mjs tests/extractor.test.mjs tests/popup.test.mjs tests/widget.test.mjs",
     "test:site": "npm run build && node --test tests/rendered-html.test.mjs",
     "test:rendered": "node --test tests/rendered-html.test.mjs",
     "lint": "eslint . --ignore-pattern dist --ignore-pattern .next --ignore-pattern out --ignore-pattern extension --ignore-pattern screenscribe --ignore-pattern screenscribe-*",

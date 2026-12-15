@@ -5,7 +5,7 @@ import path from "node:path";
 import AdmZip from "adm-zip";
 
 const root = process.cwd();
-const expectedVersion = "2.0.1";
+const expectedVersion = "2.1.0";
 const browsers = ["chrome", "edge", "firefox"];
 
 async function json(relative) {
@@ -61,7 +61,7 @@ assert.ok(renderedHome.includes(`Version ${expectedVersion}`), "Rendered website
 assert.doesNotMatch(renderedHome, /Grok/);
 assert.doesNotMatch(renderedHome, /Mistral/);
 assert.match(renderedPrivacy, /settingsV2/);
-assert.match(renderedPrivacy, /seven explicitly listed AI-chat services/);
+assert.match(renderedPrivacy, /nine explicitly listed AI-chat services/);
 
 const expectedAssets = [
   ["extension/icons/icon128.png", 128, 128],

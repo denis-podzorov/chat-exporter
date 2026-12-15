@@ -14,6 +14,17 @@ export default function ChangelogPage() {
         <p className="section-kicker">Release history</p>
         <h1>Changelog</h1>
         <section>
+          <h2>2.1.0 — Google AI Search, DeepSeek and Qwen</h2>
+          <ul>
+            <li>Added Google AI Search support for AI Mode conversations on google.com/search (<code>udm=50</code>), including an automatic widget that stays off ordinary search results.</li>
+            <li>Added DeepSeek support for chat.deepseek.com with separate user prompts and AI answers, and stopped exporting model thinking blocks as answers.</li>
+            <li>Added Qwen support for chat.qwen.ai with user prompts, AI answers and an automatic in-chat widget.</li>
+            <li>Added an optional Model reasoning export toggle (off by default) for DeepSeek think blocks in Markdown, text, clipboard and ZIP exports.</li>
+            <li>Recovered the first Google AI Search question from the URL when the page does not render it.</li>
+            <li>Kept host access path-scoped for Google Search and limited to the listed domains.</li>
+          </ul>
+        </section>
+        <section>
           <h2>2.0.1 — Popup hotfix</h2>
           <ul>
             <li>Fixed the toolbar popup collapsing to header and footer only in Chromium browsers.</li>

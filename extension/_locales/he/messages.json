@@ -7,5 +7,17 @@
   },
   "actionTitle": {
     "message": "ייצוא שיחת ה-AI הנוכחית"
+  },
+  "reasoningMessages": {
+    "message": "חשיבת המודל"
+  },
+  "reasoningHint": {
+    "message": "טיוטת החשיבה של המודל. היא עשויה להיות ארוכה ולהכיל פרטים נוספים."
+  },
+  "reasoningExportHeading": {
+    "message": "חשיבת המודל"
+  },
+  "reasoningCount": {
+    "message": "בלוקי חשיבה"
   }
 }

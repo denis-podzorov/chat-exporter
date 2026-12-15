@@ -34,7 +34,38 @@ test("mounts one isolated widget on a supported chat and survives reinjection", 
   assert.match(sources.at(-1), /action: "opened"/);
   assert.match(sources.at(-1), /scheduleThemeSync/);
   assert.match(sources.at(-1), /capturePanelChoices/);
+  assert.match(sources.at(-1), /includeReasoning/);
+  assert.match(sources.at(-1), /ce-reasoning/);
+  assert.match(sources.at(-1), /reasoningHint/);
   window.eval(sources.at(-1));
   assert.equal(window.document.querySelectorAll("#chat-exporter-widget-host").length, 1);
+  window.close();
+});
+
+test("mounts only inside Google AI Search and follows the udm=50 route", async () => {
+  const window = new Window({ url: "https://www.google.com/search?q=test" });
+  window.document.write('<!doctype html><main><div data-testid="user-query"><p>Hello</p></div><div data-renderer="markdown"><p>Hi</p></div></main><textarea aria-label="Ask anything"></textarea>');
+  window.document.close();
+  window.chrome = {
+    storage: {
+      local: { get: async () => ({ settingsV2: { language: "en", defaultFormat: "md" } }) },
+      onChanged: { addListener: () => {} }
+    },
+    runtime: { getURL: (path) => `chrome-extension://test/${path}`, getManifest: () => ({ version: "test" }), sendMessage: () => {}, onMessage: { addListener: () => {} } }
+  };
+  const tick = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  for (const source of sources) window.eval(source);
+  await tick(60);
+  assert.equal(window.document.querySelectorAll("#chat-exporter-widget-host").length, 0);
+
+  window.history.pushState({}, "", "/search?udm=50&q=test");
+  window.dispatchEvent(new window.Event("popstate"));
+  await tick(220);
+  assert.equal(window.document.querySelectorAll("#chat-exporter-widget-host").length, 1);
+
+  window.history.pushState({}, "", "/search?q=test");
+  window.dispatchEvent(new window.Event("popstate"));
+  await tick(220);
+  assert.equal(window.document.querySelectorAll("#chat-exporter-widget-host").length, 0);
   window.close();
 });

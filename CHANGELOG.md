@@ -2,10 +2,15 @@
 
 All notable changes to Chat Exporter are documented here.
 
-## Unreleased
+## 2.1.0 — Google AI Search, DeepSeek and Qwen 2026-12-14
 
+- Added Google AI Search (beta): exports AI Mode conversations on `google.com/search` when `udm=50` is present, with an automatic widget that stays off ordinary search result pages and recovers the first question from the `q` parameter.
 - Added DeepSeek (beta) support for `chat.deepseek.com`: extracts both user prompts and AI answers, with an automatic in-chat widget and host access limited to that domain.
+- Added Qwen (beta) support for `chat.qwen.ai`: exports user prompts and AI answers, with an automatic in-chat widget and host access limited to that domain.
+- Fixed DeepSeek thinking blocks being exported as a second AI answer by scoping assistant extraction to `ds-assistant-message-main-content`.
+- Added an optional Model reasoning export toggle (off by default) that includes DeepSeek think blocks as a separate localized section in Markdown, text, copy and ZIP exports.
 - Fixed export missing user messages on sites that were only handled by the experimental generic adapter.
+- Added platform selection tests for path-scoped hosts and the Google AI Search query gate.
 
 ## 2.0.1 — Popup hotfix 2026-08-31
 

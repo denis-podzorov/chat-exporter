@@ -7,5 +7,17 @@
   },
   "actionTitle": {
     "message": "Export this AI conversation"
+  },
+  "reasoningMessages": {
+    "message": "Model reasoning"
+  },
+  "reasoningHint": {
+    "message": "Draft of the model's reasoning. It can be long and may contain extra detail."
+  },
+  "reasoningExportHeading": {
+    "message": "Model reasoning"
+  },
+  "reasoningCount": {
+    "message": "Reasoning blocks"
   }
 }

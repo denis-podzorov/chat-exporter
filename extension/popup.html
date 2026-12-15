@@ -58,6 +58,10 @@
             <span><input id="include-assistant" type="checkbox" checked /><span data-i18n="aiMessages">AI responses</span></span>
             <span id="assistant-count" class="count-pill">0</span>
           </label>
+          <label class="option-row" for="include-reasoning">
+            <span><input id="include-reasoning" type="checkbox" /><span data-i18n="reasoningMessages">Model reasoning</span></span>
+            <span id="reasoning-count" class="count-pill">0</span>
+          </label>
         </fieldset>
 
         <fieldset>
@@ -102,6 +106,7 @@
           <legend data-i18n="defaults">Export defaults</legend>
           <label class="option-row"><span><input id="setting-include-user" type="checkbox" /><span data-i18n="userMessages">User messages</span></span></label>
           <label class="option-row"><span><input id="setting-include-assistant" type="checkbox" /><span data-i18n="aiMessages">AI responses</span></span></label>
+          <label class="option-row"><span><input id="setting-include-reasoning" type="checkbox" /><span data-i18n="reasoningMessages">Model reasoning</span></span></label>
           <label class="option-row"><span><input id="setting-include-meta" type="checkbox" /><span data-i18n="titleModelDate">Title, model &amp; date</span></span></label>
           <label class="option-row"><span><input id="setting-include-url" type="checkbox" /><span data-i18n="conversationUrl">Conversation URL</span></span></label>
           <div class="settings-selects">
@@ -115,7 +120,7 @@
       <section class="empty-view" id="empty-view" hidden>
         <div class="empty-icon" aria-hidden="true">!</div>
         <h2 id="empty-title" data-i18n="noConversation">Open a supported chat to export it</h2>
-        <p id="empty-body" data-i18n="noConversationBody">Supported here: ChatGPT, Claude, Gemini, Google AI Mode, Copilot, Perplexity and DeepSeek.</p>
+        <p id="empty-body" data-i18n="noConversationBody">Supported here: ChatGPT, Claude, Gemini, Google AI Search, Google AI Mode (Labs), Microsoft Copilot, Perplexity, DeepSeek and Qwen.</p>
         <button class="secondary-button" id="retry-button" type="button" data-i18n="tryAgain">Try again</button>
       </section>
     </main>

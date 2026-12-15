@@ -78,6 +78,38 @@ test("handles thousands of turns without changing their count or order", () => {
   assert.ok(split.parts.length > 1);
 });
 
+test("includes optional reasoning in order, counts and the ZIP manifest", async () => {
+  const messages = [
+    { role: "user", text: "Question" },
+    { role: "reasoning", text: "Draft reasoning line one\nDraft reasoning line two" },
+    { role: "assistant", text: "Final answer" }
+  ];
+  const opts = options(messages, { includeReasoning: true });
+  const split = context.ChatExporterArchive.splitConversation(opts.extraction, opts, 260);
+  assert.equal(split.parts.reduce((sum, part) => sum + part.count, 0), 3);
+  const combined = split.parts.map((part) => part.content).join("\n");
+  assert.ok(combined.indexOf("Question") < combined.indexOf("Model reasoning"));
+  assert.ok(combined.indexOf("Model reasoning") < combined.indexOf("Final answer"));
+
+  const pack = await context.ChatExporterArchive.createExportPackage(opts, { maxBytes: 260 });
+  assert.equal(pack.manifest.totalMessages, 3);
+  assert.equal(pack.manifest.userMessages, 1);
+  assert.equal(pack.manifest.assistantMessages, 1);
+  assert.equal(pack.manifest.reasoningMessages, 1);
+  assert.equal(pack.manifest.settings.includeReasoning, true);
+  const zip = new AdmZip(Buffer.from(await pack.blob.arrayBuffer()));
+  const manifest = JSON.parse(zip.readAsText("manifest.json"));
+  assert.equal(manifest.reasoningMessages, 1);
+  assert.equal(manifest.parts.reduce((sum, part) => sum + part.messageCount, 0), 3);
+});
+
+test("requires at least one selected role including reasoning", () => {
+  const opts = options([{ role: "reasoning", text: "Draft" }], { includeUser: false, includeAssistant: false });
+  assert.throws(() => context.ChatExporterArchive.splitConversation(opts.extraction, opts), /empty_selection/);
+  const withReasoning = { ...opts, includeReasoning: true };
+  assert.doesNotThrow(() => context.ChatExporterArchive.splitConversation(withReasoning.extraction, withReasoning));
+});
+
 test("crosses the real 10MiB boundary and creates a multi-part archive", async () => {
   const messages = Array.from({ length: 2100 }, (_, index) => ({ role: index % 2 ? "assistant" : "user", text: `${index}:${"x".repeat(5100)}` }));
   const pack = await context.ChatExporterArchive.createExportPackage(options(messages));

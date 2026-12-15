@@ -29,6 +29,7 @@
     widgetTipDismiss: document.getElementById("widget-tip-dismiss"),
     userCount: document.getElementById("user-count"),
     assistantCount: document.getElementById("assistant-count"),
+    reasoningCount: document.getElementById("reasoning-count"),
     emptyTitle: document.getElementById("empty-title"),
     emptyBody: document.getElementById("empty-body"),
     toast: document.getElementById("toast")
@@ -83,6 +84,7 @@
         defaultFormat: storedSettings.defaultFormat === "txt" ? "txt" : "md",
         includeUser: storedSettings.includeUser !== false,
         includeAssistant: storedSettings.includeAssistant !== false,
+        includeReasoning: storedSettings.includeReasoning === true,
         includeMetadata: storedSettings.includeMetadata !== false,
         includeUrl: storedSettings.includeUrl === true,
         defaultScanMode: storedSettings.defaultScanMode === "full" ? "full" : "quick",
@@ -93,7 +95,7 @@
       applySettingsToControls();
       await renderPlatformSettings();
     } catch {
-      settings = { language: "en", enabledSites: Object.fromEntries(ChatExporterPlatforms.platforms.map((platform) => [platform.id, true])), defaultFormat: "md", includeUser: true, includeAssistant: true, includeMetadata: true, includeUrl: false, defaultScanMode: "quick", dismissedQuickWarning: false, dismissedWidgetTip: false };
+      settings = { language: "en", enabledSites: Object.fromEntries(ChatExporterPlatforms.platforms.map((platform) => [platform.id, true])), defaultFormat: "md", includeUser: true, includeAssistant: true, includeReasoning: false, includeMetadata: true, includeUrl: false, defaultScanMode: "quick", dismissedQuickWarning: false, dismissedWidgetTip: false };
       applyLanguage("en");
       applySettingsToControls();
       await renderPlatformSettings();
@@ -109,12 +111,14 @@
     document.querySelector(`input[name="language"][value="${settings.language}"]`).checked = true;
     document.getElementById("setting-include-user").checked = settings.includeUser;
     document.getElementById("setting-include-assistant").checked = settings.includeAssistant;
+    document.getElementById("setting-include-reasoning").checked = settings.includeReasoning;
     document.getElementById("setting-include-meta").checked = settings.includeMetadata;
     document.getElementById("setting-include-url").checked = settings.includeUrl;
     document.getElementById("setting-format").value = settings.defaultFormat;
     document.getElementById("setting-scan").value = settings.defaultScanMode;
     document.getElementById("include-user").checked = settings.includeUser;
     document.getElementById("include-assistant").checked = settings.includeAssistant;
+    document.getElementById("include-reasoning").checked = settings.includeReasoning;
     document.getElementById("include-meta").checked = settings.includeMetadata;
     document.getElementById("include-url").checked = settings.includeUrl;
     const format = document.querySelector(`input[name="format"][value="${settings.defaultFormat}"]`);
@@ -154,6 +158,7 @@
   async function readSettingsControls() {
     settings.includeUser = document.getElementById("setting-include-user").checked;
     settings.includeAssistant = document.getElementById("setting-include-assistant").checked;
+    settings.includeReasoning = document.getElementById("setting-include-reasoning").checked;
     settings.includeMetadata = document.getElementById("setting-include-meta").checked;
     settings.includeUrl = document.getElementById("setting-include-url").checked;
     settings.defaultFormat = document.getElementById("setting-format").value === "txt" ? "txt" : "md";
@@ -283,6 +288,7 @@
     const messages = result.messages || [];
     elements.userCount.textContent = String(messages.filter((message) => message.role === "user").length);
     elements.assistantCount.textContent = String(messages.filter((message) => message.role === "assistant").length);
+    updateReasoningCount();
 
     const warningKeys = [];
     if (result.warnings?.includes("partial")) warningKeys.push("partialWarning");
@@ -298,6 +304,12 @@
       : translate("scanAgain");
   }
 
+  function updateReasoningCount() {
+    const include = document.getElementById("include-reasoning").checked;
+    const count = include ? (extraction?.messages || []).filter((message) => message.role === "reasoning").length : 0;
+    elements.reasoningCount.textContent = String(count);
+  }
+
   function selectedFormat() {
     return document.querySelector('input[name="format"]:checked')?.value === "txt" ? "txt" : "md";
   }
@@ -307,6 +319,7 @@
       extraction,
       includeUser: document.getElementById("include-user").checked,
       includeAssistant: document.getElementById("include-assistant").checked,
+      includeReasoning: document.getElementById("include-reasoning").checked,
       includeMeta: document.getElementById("include-meta").checked,
       includeUrl: document.getElementById("include-url").checked,
       currentUrl: activeTab?.url || "",
@@ -378,9 +391,10 @@
     await saveSettings();
     await renderPlatformSettings();
   }));
-  ["setting-include-user", "setting-include-assistant", "setting-include-meta", "setting-include-url", "setting-format", "setting-scan"].forEach((id) => {
+  ["setting-include-user", "setting-include-assistant", "setting-include-reasoning", "setting-include-meta", "setting-include-url", "setting-format", "setting-scan"].forEach((id) => {
     document.getElementById(id).addEventListener("change", readSettingsControls);
   });
+  document.getElementById("include-reasoning").addEventListener("change", updateReasoningCount);
   elements.cancel.addEventListener("click", cancelActiveExtraction);
   elements.retry.addEventListener("click", () => scanConversation("quick"));
   elements.scan.addEventListener("click", () => {

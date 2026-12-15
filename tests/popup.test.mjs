@@ -18,7 +18,7 @@ test("opens export first, promotes the widget once, and defaults every site on",
     scripting: {
       executeScript: async (request) => request.func
         ? (request.func(...(request.args || [])), [{ result: null }])
-        : [{ result: { ok: true, adapter: "gemini", platform: "Gemini", supportStatus: "supported", title: "Test chat", model: "", messages: [{ role: "user", text: "Hello" }, { role: "assistant", text: "Hi" }], completeness: "loaded", warnings: ["quick"], scanMode: "quick" } }]
+        : [{ result: { ok: true, adapter: "gemini", platform: "Gemini", supportStatus: "supported", title: "Test chat", model: "", messages: [{ role: "user", text: "Hello" }, { role: "reasoning", text: "Draft" }, { role: "assistant", text: "Hi" }], counts: { user: 1, assistant: 1, reasoning: 1 }, completeness: "loaded", warnings: ["quick"], scanMode: "quick" } }]
     },
     permissions: {
       contains: async () => false, request: async () => true, remove: async () => true,
@@ -37,6 +37,13 @@ test("opens export first, promotes the widget once, and defaults every site on",
   assert.match(window.document.getElementById("platform-icon").getAttribute("src"), /gemini\.png$/);
   assert.equal(window.document.getElementById("widget-tip").hidden, false);
   assert.equal(window.document.getElementById("warning").hidden, false);
+  assert.equal(window.document.getElementById("include-reasoning").checked, false);
+  assert.equal(window.document.getElementById("setting-include-reasoning").checked, false);
+  assert.equal(window.document.getElementById("reasoning-count").textContent, "0", "the reasoning counter stays zero while the flag is off");
+  assert.match(window.document.getElementById("reasoning-count").closest("label").textContent, /Model reasoning/);
+  window.document.getElementById("include-reasoning").checked = true;
+  window.document.getElementById("include-reasoning").dispatchEvent(new window.Event("change"));
+  assert.equal(window.document.getElementById("reasoning-count").textContent, "1");
   window.document.getElementById("widget-tip-dismiss").click();
   window.document.getElementById("warning-dismiss").click();
   await new Promise((resolve) => setTimeout(resolve, 0));
@@ -47,8 +54,14 @@ test("opens export first, promotes the widget once, and defaults every site on",
   window.document.getElementById("settings-button").click();
   await new Promise((resolve) => setTimeout(resolve, 0));
   assert.equal(window.document.getElementById("settings-view").hidden, false);
-  assert.equal(window.document.querySelectorAll(".platform-setting").length, 7);
+  assert.equal(window.document.querySelectorAll(".platform-setting").length, 9);
   assert.ok([...window.document.querySelectorAll(".platform-setting input")].every((input) => input.checked));
+  assert.ok(window.document.querySelectorAll(".platform-setting strong")[8].textContent === "Qwen");
+  const reasoningSetting = window.document.getElementById("setting-include-reasoning");
+  reasoningSetting.checked = true;
+  reasoningSetting.dispatchEvent(new window.Event("change"));
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  assert.ok(saved.some((value) => value.settingsV2?.includeReasoning === true));
   assert.equal(window.document.getElementById("lang-button"), null);
   window.close();
 });

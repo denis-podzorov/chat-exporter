@@ -11,6 +11,7 @@ const icons = [
   { id: "copilot", light: "https://svgl.app/library/microsoft-copilot.svg" },
   { id: "perplexity", light: "https://svgl.app/library/perplexity.svg" },
   { id: "deepseek", light: "https://svgl.app/library/deepseek.svg" },
+  { id: "qwen", light: "https://img.alicdn.com/imgextra/i4/O1CN01OXv3EM1FN8t9W4P79_!!6000000000474-2-tps-80-80.png" },
 ];
 
 await mkdir(output, { recursive: true });

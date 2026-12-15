@@ -1,4 +1,4 @@
-# Chat Exporter 2.0 — UAT checklist
+# Chat Exporter 2.1.0 — UAT checklist
 
 Do not submit the release to a store until every required row passes in Chrome, Edge, and Firefox and the owner signs off.
 
@@ -11,17 +11,21 @@ Do not submit the release to a store until every required row passes in Chrome, 
 5. Confirm the one-time widget tip is visible. Click **Got it**, reopen the popup, and confirm it stays dismissed.
 6. Confirm Quick export shows its completeness warning. Click **Dismiss**, reopen the popup, and confirm that warning stays dismissed.
 7. In Settings, disable one service and reload its site; confirm its widget is absent. Re-enable it and reload; confirm it returns.
-8. Confirm all five service toggles are enabled by default on a clean install.
+8. Confirm all nine service toggles are enabled by default on a clean install.
 
 ## Required platforms
 
-| Platform | Status for 2.0 | Short chat | Long chat | Widget anchor | Floating fallback | Hebrew | Repeated prompt |
+| Platform | Status for 2.1.0 | Short chat | Long chat | Widget anchor | Floating fallback | Hebrew | Repeated prompt |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | ChatGPT | Required | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
 | Claude | Required | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
 | Gemini | Required | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
+| Google AI Search (`udm=50`) | Required | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
+| Google AI Mode (Labs) | Required | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
 | Copilot | Required | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
 | Perplexity | Required | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
+| DeepSeek | Required | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
+| Qwen | Required | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
 
 ## Conversation scenarios
 
@@ -35,7 +39,8 @@ For each platform:
 6. Run Verify full conversation. Complete is allowed only after the beginning and end were reached.
 7. Navigate to another conversation without reloading. Exactly one widget must remain and its previous result must be cleared.
 8. Test Markdown and text with every content toggle, including URL disabled and enabled.
-9. Force an interrupted scan. A partial export must require confirmation and identify itself as partial.
+9. On DeepSeek, keep Model reasoning off and confirm the answer appears once with no reasoning text; enable it and confirm reasoning appears as a separate labeled block before the answer.
+10. Force an interrupted scan. A partial export must require confirmation and identify itself as partial.
 
 ## Large export
 
@@ -52,4 +57,4 @@ For each platform:
 - [ ] Edge package verified and manually approved.
 - [ ] Firefox package verified and manually approved.
 - [ ] Tom Raz approves the UI and exported content.
-- [ ] Confirm the manifest, all three ZIPs, store copy, privacy page and website report `2.0.1`, then submit the exact verified archives.
+- [ ] Confirm the manifest, all three ZIPs, store copy, privacy page and website report `2.1.0`, then submit the exact verified archives.

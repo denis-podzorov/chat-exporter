@@ -27,8 +27,19 @@
       composer: ['input-area-v2', 'rich-textarea', 'form:has([contenteditable="true"])']
     },
     {
-      // Google AI Mode runs inside the Gemini app on labs.google.com; the path prefix keeps it distinct from classic Gemini.
-      id: "google-ai-mode", name: "Google AI Mode", hosts: ["labs.google.com/gemini"], status: "beta", deep: true,
+      // Google AI Mode on google.com/search; the udm=50 query gate keeps ordinary search results unsupported.
+      id: "google-search-ai-mode", name: "Google AI Search", hosts: ["google.com/search", "www.google.com/search"], status: "beta",
+      matchQuery: { udm: "50" }, initialUserFromQuery: true, titleFromQuery: true, blockDivs: true,
+      icon: "platforms/google-ai-mode.png", accent: "#4285f4",
+      user: ['[data-testid="user-query"]', '[data-test-id="user-query"]', "user-query", ".user-query"],
+      assistant: ['[data-container-id="main-col"]', '[jsname="KFl8ub"]', '[data-renderer="markdown"]', "model-response", ".model-response", '[data-test-id="model-response"]'],
+      ignore: ['.v4bSkd', '[role="status"]', '[role="alert"]', '[aria-live]', '[data-saveai-injected]', "saveai-chat-export-btn"],
+      model: [],
+      composer: ['textarea[aria-label*="ask" i]', 'form:has(textarea)', 'textarea', '[contenteditable="true"]']
+    },
+    {
+      // Legacy AI Mode surface hosted inside the Gemini app on labs.google.com; the path prefix keeps it distinct from classic Gemini.
+      id: "google-ai-mode", name: "Google AI Mode (Labs)", hosts: ["labs.google.com/gemini"], status: "beta", deep: true,
       icon: "platforms/google-ai-mode.png", accent: "#4285f4",
       user: ['[data-testid="user-query"]', '[data-test-id="user-query"]', "user-query", ".user-query"],
       assistant: ['[data-renderer="markdown"]', "model-response", ".model-response", '[data-test-id="model-response"]'],
@@ -56,9 +67,20 @@
       id: "deepseek", name: "DeepSeek", hosts: ["chat.deepseek.com"], status: "beta",
       icon: "platforms/deepseek.png", accent: "#4d6bfe",
       user: ['.ds-message .fbb737a4', '.fbb737a4', '.ds-collapsible-text > div > span'],
-      assistant: ['.ds-message .ds-markdown', '.ds-markdown'],
+      assistant: ['.ds-assistant-message-main-content', '.ds-message .ds-assistant-message-main-content'],
+      reasoning: ['.ds-think-content'],
       model: [],
       composer: ['textarea#chat-input', 'textarea', '[contenteditable="true"]']
+    },
+    {
+      // Qwen renders each turn as .qwen-chat-message; user bubbles use .user-message-content and answers use .qwen-markdown.
+      id: "qwen", name: "Qwen", hosts: ["chat.qwen.ai"], status: "beta",
+      icon: "platforms/qwen.png", accent: "#615ced",
+      user: ['.qwen-chat-message-user .user-message-content', '.user-message-content'],
+      assistant: ['.qwen-chat-message:not(.qwen-chat-message-user) .qwen-markdown', '.qwen-markdown'],
+      reasoning: [],
+      model: [],
+      composer: ['textarea', 'form:has(textarea)', '[contenteditable="true"]']
     },
   ];
 
@@ -66,22 +88,44 @@
     id: "generic", name: "AI chat", hosts: [], status: "experimental", icon: "icons/icon48.png", accent: "#1769e0",
     user: ['[data-message-author-role="user"]', '[data-role="user"]', '[data-testid*="human"]', '[data-testid*="user-message"]', '[class*="UserMessage"]', '[class*="user-message"]', '[class*="human-message"]'],
     assistant: ['[data-message-author-role="assistant"]', '[data-role="assistant"]', '[data-testid*="assistant"]', '[class*="AssistantMessage"]', '[class*="assistant-message"]', '[class*="model-response"]'],
-    model: [], composer: ['form:has(textarea)', '[contenteditable="true"]', 'textarea']
+    reasoning: [], model: [], composer: ['form:has(textarea)', '[contenteditable="true"]', 'textarea']
   };
 
   function hostMatches(host, candidate, pathname = "/") {
-    if (candidate.includes("/")) return `${host}${pathname || "/"}`.startsWith(candidate);
-    return host === candidate || host.endsWith(`.${candidate}`);
+    const normalized = String(candidate || "").replace(/^www\./, "");
+    if (normalized.includes("/")) {
+      const slash = normalized.indexOf("/");
+      const candidateHost = normalized.slice(0, slash);
+      const candidatePath = normalized.slice(slash);
+      if (host !== candidateHost) return false;
+      const path = pathname || "/";
+      return path === candidatePath || path.startsWith(`${candidatePath}/`);
+    }
+    return host === normalized || host.endsWith(`.${normalized}`);
   }
 
-  function select(host, pathname = "/") {
+  function matchesQuery(platform, search = "") {
+    if (!platform.matchQuery) return true;
+    const params = new URLSearchParams(String(search || "").replace(/^\?/, ""));
+    return Object.entries(platform.matchQuery).every(([name, value]) => params.get(name) === value);
+  }
+
+  function select(host, pathname = "/", search = "") {
     const normalized = String(host || "").replace(/^www\./, "");
-    return platforms.find((platform) => platform.hosts.some((candidate) => hostMatches(normalized, candidate, pathname))) || generic;
+    return platforms.find((platform) =>
+      platform.hosts.some((candidate) => hostMatches(normalized, candidate, pathname)) &&
+      matchesQuery(platform, search)
+    ) || generic;
+  }
+
+  function isPotentialHost(host, pathname = "/") {
+    const normalized = String(host || "").replace(/^www\./, "");
+    return platforms.some((platform) => platform.hosts.some((candidate) => hostMatches(normalized, candidate, pathname)));
   }
 
   function origins(platform) {
     return platform.hosts.map((host) => `https://${host}${host.includes("/") ? "*" : "/*"}`);
   }
 
-  global.ChatExporterPlatforms = { platforms, generic, select, origins };
+  global.ChatExporterPlatforms = { platforms, generic, select, origins, isPotentialHost, hostMatches, matchesQuery };
 })(globalThis);

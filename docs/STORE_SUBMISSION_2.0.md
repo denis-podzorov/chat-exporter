@@ -1,4 +1,4 @@
-# Chat Exporter 2.0.1 — store submission copy kit
+# Chat Exporter 2.1.0 — store submission copy kit
 
 Use this document with the exact ZIP for each store. Do not rename or rebuild a ZIP after its checksum has been recorded.
 
@@ -6,11 +6,11 @@ Use this document with the exact ZIP for each store. Do not rename or rebuild a 
 
 | Store | Upload this file |
 | --- | --- |
-| Chrome Web Store | `dist/chat-exporter-by-tom-raz-2.0.1-chrome.zip` |
-| Microsoft Edge Add-ons | `dist/chat-exporter-by-tom-raz-2.0.1-edge.zip` |
-| Firefox Add-ons (AMO) | `dist/chat-exporter-by-tom-raz-2.0.1-firefox.zip` |
+| Chrome Web Store | `dist/chat-exporter-by-tom-raz-2.1.0-chrome.zip` |
+| Microsoft Edge Add-ons | `dist/chat-exporter-by-tom-raz-2.1.0-edge.zip` |
+| Firefox Add-ons (AMO) | `dist/chat-exporter-by-tom-raz-2.1.0-firefox.zip` |
 
-Checksums are recorded in `dist/SHA256SUMS-2.0.1.txt` after the final release gate.
+Checksums are recorded in `dist/SHA256SUMS-2.1.0.txt` after the final release gate.
 
 ## URLs
 
@@ -44,15 +44,18 @@ Supported services:
 - ChatGPT
 - Claude
 - Gemini
+- Google AI Search (beta, `google.com/search` AI Mode only)
+- Google AI Mode (Labs) (beta)
 - Microsoft Copilot
 - Perplexity
 - DeepSeek (beta)
+- Qwen (beta)
 
 Key features:
 - Automatic in-chat quick action plus a complete toolbar popup
 - Markdown and plain-text export
 - Copy to clipboard
-- User/AI role filters and optional metadata or URL
+- User/AI role filters, optional model reasoning blocks (off by default) and optional metadata or URL
 - Full-conversation progress, cancellation and completeness reporting
 - Legitimate repeated prompts are preserved
 - Overlapping page selectors are collapsed without duplicating turns
@@ -69,16 +72,17 @@ Export conversations from supported AI-chat websites to local Markdown or plain-
 
 ### Release notes
 
-Version 2.0.1 fixes the toolbar popup collapsing to its header and footer in Chromium browsers. All 2.0 export, verification, ZIP, widget and privacy features remain unchanged.
+Version 2.1.0 adds Google AI Search (AI Mode on `google.com/search`, gated by `udm=50`), DeepSeek and Qwen, fixes DeepSeek thinking blocks being exported as a second AI answer, and adds an optional Model reasoning toggle (off by default) for DeepSeek think blocks. Ordinary Google Search result pages stay unsupported.
 
 ### Reviewer notes
 
-1. Open a conversation on ChatGPT, Claude, Gemini, Copilot, Perplexity or DeepSeek. The extension does not implement or bypass the service login; reviewers may use their own test account.
+1. Open a conversation on ChatGPT, Claude, Gemini, Google AI Search, Copilot, Perplexity, DeepSeek or Qwen. The extension does not implement or bypass the service login; reviewers may use their own test account.
 2. Reload the chat page once after installing the update. The Chat Exporter icon should appear automatically near the composer; if an anchor is unavailable, it appears as a floating button.
 3. Open the in-chat panel or toolbar popup. Quick export reports Loaded and shows the messages currently present in the page.
 4. Select Verify full conversation to exercise progress, cancellation and Complete/Partial reporting.
 5. Select Markdown or Text, then Download or Copy. Partial downloads require confirmation.
-6. Settings can disable the widget per service; all seven service toggles are enabled by default.
+6. Settings can disable the widget per service; all nine service toggles are enabled by default.
+7. Model reasoning is off by default. When enabled, locally extracted thinking blocks appear as a separate labeled section; no content leaves the browser and the preference is stored only as a flag in `settingsV2`.
 
 The package makes no extension-originated network requests, contains no analytics or remote code, and does not store conversation content or conversation URLs.
 
@@ -94,11 +98,11 @@ Runs the extractor bundled in the reviewed extension package and registers or re
 
 ### `storage` justification
 
-Stores `settingsV2` locally: language, enabled services, default format, selected message roles, metadata and URL choices, default scan mode, and dismissed help notices. Conversation content, exported text and conversation URLs are not stored.
+Stores `settingsV2` locally: language, enabled services, default format, selected message roles (including the local-only model reasoning preference), metadata and URL choices, default scan mode, and dismissed help notices. Conversation content, exported text and conversation URLs are not stored.
 
 ### Host/site access justification
 
-Required access is limited to the explicitly listed ChatGPT, Claude, Gemini, DeepSeek, Copilot and Perplexity domains. It allows the Chat Exporter quick action to appear automatically and read the loaded conversation only on those services. No wildcard access to unrelated websites is requested.
+Required access is limited to the explicitly listed ChatGPT, Claude, Gemini, Google AI Search, Google AI Mode (Labs), DeepSeek, Qwen, Copilot and Perplexity domains. It allows the Chat Exporter quick action to appear automatically and read the loaded conversation only on those services. On `google.com/search` the widget activates only when the page is Google AI Mode (`udm=50`), and it exits immediately on ordinary search result pages. No wildcard access to unrelated websites is requested.
 
 ### Remote code
 
@@ -140,7 +144,7 @@ Chat Exporter יוצר עותק מקומי, נקי וקריא של שיחת AI �
 
 שיחות ארוכות נתמכות. כאשר התוכן שנבחר גדול מ־10MiB ב־UTF-8, התוסף יוצר ZIP יחיד עם חלקים ממוספרים. הפיצול מתבצע רק בין הודעות ולעולם לא באמצע הודעה. ה־ZIP כולל manifest עם ספירות, טווחי הודעות, גדלים, הגדרות ו־SHA-256 לכל חלק.
 
-שירותים נתמכים: ChatGPT, Claude, Gemini, Microsoft Copilot, Perplexity ו־DeepSeek (beta).
+שירותים נתמכים: ChatGPT, Claude, Gemini, Google AI Search (beta), Google AI Mode (Labs) (beta), Microsoft Copilot, Perplexity, DeepSeek (beta) ו־Qwen (beta).
 
 כל העיבוד מתבצע במכשיר. אין חשבון תוסף, אנליטיקה, פרסום, שרת שיחות או קוד מרוחק.
 
@@ -150,7 +154,7 @@ Chat Exporter יוצר עותק מקומי, נקי וקריא של שיחת AI �
 
 ### הערות לגרסה
 
-גרסה 2.0.1 מתקנת מצב שבו חלון התוסף מסרגל הכלים הצטמצם לכותרת ולשורת הפרטיות בלבד בדפדפני Chromium. כל יכולות הייצוא, האימות, ה־ZIP, הווידג׳ט והפרטיות של 2.0 נשארו ללא שינוי.
+גרסה 2.1.0 מוסיפה תמיכה ב־Google AI Search (מצב AI Mode בכתובת `google.com/search`, רק עם `udm=50`), ב־DeepSeek וב־Qwen, מתקנת מצב שבו בלוקי החשיבה של DeepSeek יוצאו כתשובת AI שנייה, ומוסיפה אפשרות אופציונלית לייצוא «חשיבת המודל» (כבויה כברירת מחדל). עמודי תוצאות חיפוש רגילים ב־Google נשארים ללא תמיכה.
 
 ## Store-specific selections
 
@@ -190,9 +194,9 @@ Chat Exporter יוצר עותק מקומי, נקי וקריא של שיחת AI �
 
 ## Final submission sequence
 
-1. Run `npm run check` and confirm `Release readiness PASS — Chat Exporter 2.0.1`.
-2. Compare the three printed SHA-256 values with `dist/SHA256SUMS-2.0.1.txt`.
+1. Run `npm run check` and confirm `Release readiness PASS — Chat Exporter 2.1.0`.
+2. Compare the three printed SHA-256 values with `dist/SHA256SUMS-2.1.0.txt`.
 3. Upload only the browser-specific ZIP listed at the top of this document.
 4. Paste the listing, privacy, permission and reviewer text from this document.
 5. Upload the matching screenshots and tiles.
-6. Stop before the final Publish/Submit button if any dashboard field contradicts this document or reports a version other than 2.0.1.
+6. Stop before the final Publish/Submit button if any dashboard field contradicts this document or reports a version other than 2.1.0.

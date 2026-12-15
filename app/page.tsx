@@ -16,10 +16,12 @@ const supportedPlatforms = [
   { name: "ChatGPT", icon: "/platforms/chatgpt.png" },
   { name: "Claude", icon: "/platforms/claude.png" },
   { name: "Gemini", icon: "/platforms/gemini.png" },
-  { name: "Google AI Mode", icon: "/platforms/google-ai-mode.png" },
+  { name: "Google AI Search", icon: "/platforms/google-ai-mode.png" },
+  { name: "Google AI Mode (Labs)", icon: "/platforms/google-ai-mode.png" },
   { name: "Copilot", icon: "/platforms/copilot.png" },
   { name: "Perplexity", icon: "/platforms/perplexity.png" },
-  { name: "DeepSeek", icon: "/platforms/deepseek.png" }
+  { name: "DeepSeek", icon: "/platforms/deepseek.png" },
+  { name: "Qwen", icon: "/platforms/qwen.png" }
 ] as const;
 
 const copy = {
@@ -38,7 +40,7 @@ const copy = {
     privacyNote: "Your conversation stays on your device.",
     coreLabel: "Supported AI chat platforms",
     platforms: "Built for the AI tools you already use",
-    platformsBody: "Seven supported AI chat platforms, including Google AI Mode.",
+    platformsBody: "Supported AI chat platforms, including Google AI Search, DeepSeek and Qwen.",
     howEyebrow: "Three deliberate steps",
     howTitle: "Fast when it can be. Honest when it can’t.",
     steps: [
@@ -65,7 +67,7 @@ const copy = {
     privacyTitle: "There is no conversation server to trust.",
     privacyBody: "Chat Exporter runs only on the listed AI-chat sites so its quick action can appear automatically. Transcripts are formatted inside your browser and saved to your device. We do not run analytics, create user accounts or receive conversation content.",
     privacyCards: [
-      ["AI-chat sites only", "Access is limited to seven listed AI-chat services and their fixed domains—not your general browsing history."],
+      ["AI-chat sites only", "Access is limited to nine listed AI-chat services and their fixed domains—not your general browsing history."],
       ["No remote code", "All executable code ships inside the reviewed extension package."],
       ["Local preferences", "Interface and export defaults are stored locally. Chats and conversation URLs are not saved by the extension."]
     ],
@@ -75,7 +77,7 @@ const copy = {
       ["activeTab", "Provide popup export when you deliberately invoke the toolbar action."],
       ["scripting", "Run only the extractor and in-chat widget bundled in the reviewed package."],
       ["storage", "Remember interface and export preferences locally; never store chat content."],
-      ["site access", "Show the widget automatically only on seven explicitly listed AI-chat services and their fixed domains."]
+      ["site access", "Show the widget automatically only on nine explicitly listed AI-chat services and their fixed domains."]
     ],
     faq: "Questions worth answering before install",
     faqs: [
@@ -90,7 +92,7 @@ const copy = {
     privacyLink: "Privacy policy",
     changelog: "Changelog",
     support: "Support",
-    version: "Version 2.0.1"
+    version: "Version 2.1.0"
   },
   he: {
     skip: "דילוג לתוכן",
@@ -107,7 +109,7 @@ const copy = {
     privacyNote: "השיחה נשארת במכשיר שלך.",
     coreLabel: "פלטפורמות AI נתמכות",
     platforms: "מותאם לכלי ה-AI שכבר נמצאים בשימוש שלך",
-    platformsBody: "שבע פלטפורמות צ׳אט AI נתמכות.",
+    platformsBody: "פלטפורמות צ׳אט AI נתמכות, כולל Google AI Search, DeepSeek ו־Qwen.",
     howEyebrow: "שלושה צעדים מדויקים",
     howTitle: "מהיר כשאפשר. כנה כשאי אפשר.",
     steps: [
@@ -134,7 +136,7 @@ const copy = {
     privacyTitle: "אין שרת שיחות שצריך לתת בו אמון.",
     privacyBody: "התוסף פועל רק באתרי צ׳אט ה־AI המפורטים כדי שכפתור הפעולה יופיע אוטומטית. התמליל מעובד בדפדפן ונשמר במכשיר. אין אנליטיקה, חשבונות משתמש או קבלת תוכן שיחות.",
     privacyCards: [
-      ["רק אתרי צ׳אט AI", "הגישה מוגבלת לשבעה שירותים מפורטים ולדומיינים הקבועים שלהם—לא להיסטוריית הגלישה הכללית."],
+      ["רק אתרי צ׳אט AI", "הגישה מוגבלת לתשעה שירותים מפורטים ולדומיינים הקבועים שלהם—לא להיסטוריית הגלישה הכללית."],
       ["ללא קוד מרוחק", "כל הקוד הניתן להפעלה כלול בחבילה שנבדקת בחנות."],
       ["העדפות מקומיות", "הגדרות ממשק וייצוא נשמרות מקומית. שיחות וכתובות שיחה אינן נשמרות על ידי התוסף."]
     ],
@@ -144,7 +146,7 @@ const copy = {
       ["activeTab", "ייצוא מהחלון הרגיל לאחר לחיצה יזומה על סמל התוסף."],
       ["scripting", "הרצת מנגנון החילוץ וה־widget הכלולים בחבילה שנבדקה."],
       ["storage", "שמירת הגדרות ממשק וייצוא מקומית, ללא שמירת תוכן שיחות."],
-      ["גישה לאתרים", "הצגת ה־widget אוטומטית רק בשבעת שירותי צ׳אט ה־AI המפורטים."]
+      ["גישה לאתרים", "הצגת ה־widget אוטומטית רק בתשעה שירותי צ׳אט ה־AI המפורטים."]
     ],
     faq: "שאלות שכדאי לענות עליהן לפני ההתקנה",
     faqs: [
@@ -159,7 +161,7 @@ const copy = {
     privacyLink: "מדיניות פרטיות",
     changelog: "יומן שינויים",
     support: "תמיכה",
-    version: "גרסה 2.0.1"
+    version: "גרסה 2.1.0"
   }
 } as const;
 

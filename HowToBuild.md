@@ -10,7 +10,7 @@ npm run extension:verify     # проверка архивов (опционал
 dist/extension-builds/chrome/ — распакованная папка для Chrome
 dist/extension-builds/edge/ — для Edge
 dist/extension-builds/firefox/ — для Firefox (manifest адаптируется: у chrome/edge убираются background.scripts и browser_specific_settings, у firefox — background.service_worker)
-dist/chat-exporter-by-tom-raz-2.0.1-{chrome,edge,firefox}.zip — готовые ZIP для загрузки в магазины
+dist/chat-exporter-by-tom-raz-2.1.0-{chrome,edge,firefox}.zip — готовые ZIP для загрузки в магазины
 
 > Важно: это MV3-расширение без шага компиляции/bundler — скрипт просто копирует готовый код из extension/ и правит manifest под каждый браузер. Поэтому для локальной установки можно использовать и исходную папку extension/ напрямую, но лучше собранную dist/extension-builds/chrome (там корректный manifest).
 
